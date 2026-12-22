@@ -1,0 +1,9 @@
+# 仅覆盖生产差异项，用 -f 叠加使用
+services:
+  api:
+    ports: ["127.0.0.1:8000:8000"]   # 生产仅本机，外网走 nginx
+    deploy:
+      resources:
+        limits: {cpus: "2", memory: 1g}
+  nginx:
+    profiles: []                      # 生产默认启用 nginx
