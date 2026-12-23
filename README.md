@@ -37,6 +37,7 @@ HTTP 请求（研究主题）
 | 异步任务 | Celery + Redis 7 |
 | 数据库 | MySQL 8.0 |
 | 迁移 | SQLAlchemy + Alembic |
+| 操作台 | Streamlit 1.68 |
 | 包管理 | uv |
 | 容器 | Docker Compose |
 
@@ -82,6 +83,23 @@ curl http://localhost:8000/api/v1/reports/<task_id> \
 报告生成大约需要 2 到 4 分钟。完成后，`output/` 里会有对应的 Markdown 文件。
 
 如果 `.env` 里的 `API_KEYS` 留空，请求不用带 `X-API-Key`。
+
+## Streamlit 操作台
+
+除命令行外，仓库自带一个只走 HTTP 的浏览器操作台：它调用同一个 FastAPI，不负责生成，也不需要了解 CrewAI。
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run ui\streamlit_app.py
+```
+
+打开 `http://127.0.0.1:8501`：
+
+- 侧边栏填 API 地址（默认 `http://127.0.0.1:8000`）和 `X-API-Key`；`.env` 里 `API_KEYS` 非空时会自动预填第一个 key。
+- 「提交任务」有两个测试主题按钮，也可以自己填主题（1–500 字）；提交后 `task_id` 会写进地址栏，刷新页面也能接着看进度。
+- 页面每 4 秒自动查询一次任务状态，`done` / `failed` 后自动停止；等待超过 15 分钟也会停，可以点「刷新一次」手动查询。
+- 完成后显示 Markdown 报告和「下载 Markdown」按钮；任务失败时显示后端返回的 `error`。
+
+启动前确保 `.env` 里已有 `API_KEYS`（页面会预填）或准备手动输入。若本机开了系统代理，命令行先设 `NO_PROXY=127.0.0.1,localhost`；页面内部的 HTTP 请求已显式绕开代理。
 
 ## 环境变量
 
